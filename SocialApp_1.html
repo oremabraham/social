@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vybe — Social</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+/* ── THEMES ── */
+[data-theme="dark"]{
+  --bg:#0e0e12;--bg2:#16161d;--bg3:#1e1e28;--bg4:#252532;
+  --border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.12);
+  --text:#f0f0f5;--muted:#7a7a90;--muted2:#4a4a60;
+  --card-bg:#16161d;--header-bg:rgba(14,14,18,0.88);
+  --scrollbar:#252532;--input-bg:#1e1e28;
+  --theme-icon:"🌙";
+}
+[data-theme="light"]{
+  --bg:#f2f2f8;--bg2:#ffffff;--bg3:#f0f0f7;--bg4:#e4e4ef;
+  --border:rgba(0,0,0,0.08);--border2:rgba(0,0,0,0.14);
+  --text:#18182a;--muted:#888899;--muted2:#bbbbcc;
+  --card-bg:#ffffff;--header-bg:rgba(242,242,248,0.88);
+  --scrollbar:#e4e4ef;--input-bg:#f0f0f7;
+  --theme-icon:"☀️";
+}
+
+/* ── SHARED VARS ── */
+:root{
+  --accent:#ff6b35;--accent2:#ff9a6c;--accent-glow:rgba(255,107,53,0.15);
+  --blue:#4a90e2;--green:#42c97a;--pink:#e84393;--purple:#9b59f5;--yellow:#f5c842;
+  --red:#e74c3c;
+}
+
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;transition:background .25s,color .25s}
+
+/* ── APP SHELL ── */
+.app{display:flex;height:100vh;overflow:hidden}
+
+/* ════════════════════════════════════════
+   SIDEBAR
+════════════════════════════════════════ */
+.sidebar{width:240px;flex-shrink:0;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden;transition:background .25s,border-color .25s}
+.logo{padding:22px 24px 18px;font-family:'Syne',sans-serif;font-weight:800;font-size:26px;color:var(--accent);letter-spacing:-0.5px;border-bottom:1px solid var(--border)}
+.logo span{color:var(--text)}
+.nav{flex:1;padding:14px 10px;display:flex;flex-direction:column;gap:2px}
+.nav-item{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:12px;cursor:pointer;font-size:14px;font-weight:500;color:var(--muted);transition:all .15s;user-select:none}
+.nav-item:hover{background:var(--bg3);color:var(--text)}
+.nav-item.active{background:var(--accent-glow);color:var(--accent)}
+.nav-item .icon{font-size:18px;width:22px;text-align:center;flex-shrink:0}
+.nav-label{flex:1}
+.nav-badge{background:var(--accent);color:#fff;font-size:10px;font-weight:700;padding:2px 7px;border-radius:999px;min-width:20px;text-align:center}
+
+.sidebar-bottom{padding:10px;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:6px}
+.theme-toggle{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:12px;cursor:pointer;font-size:13px;font-weight:500;color:var(--muted);transition:all .15s;border:1px solid var(--border)}
+.theme-toggle:hover{background:var(--bg3);color:var(--text);border-color:var(--border2)}
+.theme-toggle .icon{font-size:16px;width:22px;text-align:center}
+.sidebar-profile{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:12px;cursor:pointer;transition:background .15s}
+.sidebar-profile:hover{background:var(--bg3)}
+.av-sm{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;flex-shrink:0;background:linear-gradient(135deg,#ff6b35,#e84393)}
+.sidebar-profile .info .name{font-size:13px;font-weight:600}
+.sidebar-profile .info .handle{font-size:12px;color:var(--muted)}
+
+/* ════════════════════════════════════════
+   MAIN AREA
+════════════════════════════════════════ */
+.main{flex:1;overflow:hidden;display:flex;flex-direction:column;background:var(--bg);transition:background .25s}
+.page{display:none;flex:1;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--scrollbar) transparent;flex-direction:column}
+.page.active{display:flex}
+.page::-webkit-scrollbar{width:4px}
+.page::-webkit-scrollbar-thumb{background:var(--scrollbar);border-radius:4px}
+
+/* Sticky header */
+.page-header{position:sticky;top:0;background:var(--header-bg);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--border);padding:15px 24px;z-index:10;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;transition:background .25s,border-color .25s}
+.page-header h2{font-family:'Syne',sans-serif;font-size:19px;font-weight:700}
+.search-bar{display:flex;align-items:center;background:var(--bg3);border:1px solid var(--border);border-radius:20px;padding:8px 14px;gap:8px;width:200px;transition:all .15s}
+.search-bar:focus-within{border-color:var(--accent)}
+.search-bar input{background:none;border:none;outline:none;color:var(--text);font-family:'DM Sans',sans-serif;font-size:13px;width:100%}
+.search-bar input::placeholder{color:var(--muted)}
+
+/* ════════════════════════════════════════
+   HOME PAGE
+════════════════════════════════════════ */
+.feed-content{padding:20px 24px;max-width:640px;margin:0 auto;width:100%}
+
+/* Stories */
+.section-label{font-size:11px;font-weight:600;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;margin-bottom:12px}
+.stories-row{display:flex;gap:14px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}
+.stories-row::-webkit-scrollbar{display:none}
+.story-item{display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer;flex-shrink:0}
+.story-ring{width:58px;height:58px;border-radius:50%;padding:2.5px;background:linear-gradient(135deg,var(--accent),var(--pink),var(--purple));position:relative}
+.story-ring.seen{background:var(--bg4)}
+.story-avatar{width:100%;height:100%;border-radius:50%;border:2.5px solid var(--bg2);display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;overflow:hidden;background:var(--bg3)}
+.add-story-wrap{background:var(--bg3);border:2px dashed var(--border2)}
+.add-btn{position:absolute;bottom:-1px;right:-1px;width:20px;height:20px;background:var(--accent);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;color:#fff;border:2px solid var(--bg2);line-height:1}
+.story-name{font-size:11px;color:var(--muted);max-width:60px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+
+/* Create post */
+.create-post{background:var(--card-bg);border:1px solid var(--border);border-radius:16px;padding:16px;margin-bottom:18px;transition:background .25s,border-color .25s}
+.create-post-row{display:flex;gap:12px;align-items:flex-start}
+.create-post textarea{flex:1;background:var(--input-bg);border:1px solid var(--border);border-radius:12px;padding:12px 14px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;resize:none;outline:none;min-height:46px;max-height:140px;transition:border-color .15s,background .25s}
+.create-post textarea:focus{border-color:var(--accent)}
+.create-post textarea::placeholder{color:var(--muted)}
+.post-actions-row{display:flex;align-items:center;margin-top:10px;gap:6px;flex-wrap:wrap}
+.post-action-btn{display:flex;align-items:center;gap:5px;padding:6px 12px;border-radius:8px;background:var(--bg3);border:1px solid var(--border);color:var(--muted);font-size:12px;font-weight:500;cursor:pointer;transition:all .15s}
+.post-action-btn:hover{color:var(--accent);border-color:var(--accent);background:var(--accent-glow)}
+.post-submit{margin-left:auto;padding:8px 22px;background:var(--accent);border:none;border-radius:8px;color:#fff;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:all .15s}
+.post-submit:hover{background:var(--accent2);transform:translateY(-1px)}
+
+/* Feed tabs */
+.feed-tabs{display:flex;margin-bottom:16px;border-bottom:1px solid var(--border)}
+.feed-tab{padding:9px 18px;font-size:13px;font-weight:500;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;transition:all .15s}
+.feed-tab:hover{color:var(--text)}
+.feed-tab.active{color:var(--accent);border-bottom-color:var(--accent)}
+
+/* Post card */
+.post-card{background:var(--card-bg);border:1px solid var(--border);border-radius:16px;padding:18px;margin-bottom:14px;transition:border-color .2s,background .25s;animation:fadeUp .3s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.post-card:hover{border-color:var(--border2)}
+.post-header{display:flex;align-items:center;gap:10px;margin-bottom:13px}
+.post-av{width:40px;height:40px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700}
+.post-user-name{font-size:14px;font-weight:600}
+.post-meta{font-size:12px;color:var(--muted);margin-top:1px}
+.post-more{color:var(--muted);cursor:pointer;padding:4px 8px;border-radius:6px;font-size:18px;line-height:1}
+.post-more:hover{color:var(--text);background:var(--bg3)}
+.post-body{font-size:14px;line-height:1.65;margin-bottom:13px}
+.post-tag{color:var(--accent);cursor:pointer}
+.post-tag:hover{text-decoration:underline}
+.post-image{width:100%;border-radius:12px;margin-bottom:13px;background:var(--bg3);aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;font-size:64px}
+.post-footer{display:flex;gap:2px}
+.reaction-btn{display:flex;align-items:center;gap:5px;padding:7px 12px;border-radius:8px;cursor:pointer;font-size:13px;color:var(--muted);transition:all .15s;user-select:none;font-weight:500}
+.reaction-btn:hover{background:var(--bg3);color:var(--text)}
+.reaction-btn.liked{color:var(--pink);background:rgba(232,67,147,.1)}
+.share-btn{margin-left:auto}
+
+/* ════════════════════════════════════════
+   EXPLORE PAGE
+════════════════════════════════════════ */
+.explore-content{padding:20px 24px;max-width:900px;margin:0 auto;width:100%}
+.explore-search{display:flex;align-items:center;background:var(--input-bg);border:1px solid var(--border);border-radius:14px;padding:12px 18px;gap:10px;margin-bottom:24px;transition:border-color .15s,background .25s}
+.explore-search:focus-within{border-color:var(--accent)}
+.explore-search input{flex:1;background:none;border:none;outline:none;color:var(--text);font-family:'DM Sans',sans-serif;font-size:15px}
+.explore-search input::placeholder{color:var(--muted)}
+
+.explore-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.explore-section-title{font-family:'Syne',sans-serif;font-size:16px;font-weight:700;margin-bottom:14px}
+
+/* Trending topics */
+.topics-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.topic-card{background:var(--card-bg);border:1px solid var(--border);border-radius:14px;padding:14px 16px;cursor:pointer;transition:all .15s;display:flex;align-items:center;gap:12px}
+.topic-card:hover{border-color:var(--accent);background:var(--accent-glow);transform:translateY(-1px)}
+.topic-icon{width:42px;height:42px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.topic-name{font-size:13px;font-weight:600;margin-bottom:2px}
+.topic-count{font-size:11px;color:var(--muted)}
+
+/* Suggested users */
+.suggest-list{display:flex;flex-direction:column;gap:8px}
+.suggest-card{background:var(--card-bg);border:1px solid var(--border);border-radius:14px;padding:14px;display:flex;align-items:center;gap:12px;cursor:pointer;transition:all .15s}
+.suggest-card:hover{border-color:var(--border2)}
+.suggest-info{flex:1;min-width:0}
+.suggest-name{font-size:13px;font-weight:600}
+.suggest-handle{font-size:12px;color:var(--muted)}
+.suggest-bio{font-size:12px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.follow-btn{padding:6px 16px;border-radius:20px;border:1.5px solid var(--accent);color:var(--accent);font-size:12px;font-weight:600;cursor:pointer;transition:all .15s;background:none;font-family:'DM Sans',sans-serif;white-space:nowrap}
+.follow-btn:hover,.follow-btn.following{background:var(--accent);color:#fff;border-color:var(--accent)}
+.follow-btn.following{background:var(--accent-glow);color:var(--accent);border-color:var(--accent)}
+
+/* Trending posts preview */
+.trending-posts{grid-column:1/-1}
+.trending-post{background:var(--card-bg);border:1px solid var(--border);border-radius:14px;padding:14px 16px;margin-bottom:10px;display:flex;gap:14px;align-items:flex-start;cursor:pointer;transition:all .15s}
+.trending-post:hover{border-color:var(--border2);transform:translateX(2px)}
+.trending-num{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:var(--muted2);min-width:28px}
+.trending-post-body .user{font-size:12px;color:var(--muted);margin-bottom:4px}
+.trending-post-body .text{font-size:13px;line-height:1.5;margin-bottom:6px}
+.trending-post-body .stats{font-size:11px;color:var(--muted);display:flex;gap:12px}
+
+/* ════════════════════════════════════════
+   NOTIFICATIONS PAGE
+════════════════════════════════════════ */
+.notifs-content{padding:0;max-width:640px;margin:0 auto;width:100%}
+.notif-group-label{font-size:12px;font-weight:600;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;padding:16px 24px 8px}
+.notif-item{display:flex;align-items:flex-start;gap:12px;padding:14px 24px;border-bottom:1px solid var(--border);cursor:pointer;transition:background .12s;position:relative}
+.notif-item:hover{background:var(--bg3)}
+.notif-item.unread{background:var(--accent-glow)}
+.notif-item.unread:hover{background:rgba(255,107,53,.12)}
+.notif-av{width:44px;height:44px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:700;position:relative}
+.notif-type-icon{position:absolute;bottom:-2px;right:-2px;width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;border:2px solid var(--bg2)}
+.notif-body{flex:1}
+.notif-text{font-size:13px;line-height:1.5}
+.notif-text strong{font-weight:600}
+.notif-time{font-size:11px;color:var(--muted);margin-top:3px}
+.notif-preview{font-size:12px;color:var(--muted);margin-top:4px;background:var(--bg3);padding:7px 10px;border-radius:8px;border-left:2px solid var(--border2)}
+.notif-unread-dot{width:8px;height:8px;background:var(--accent);border-radius:50%;flex-shrink:0;margin-top:4px}
+.notif-actions{display:flex;gap:8px;margin-top:8px}
+.notif-action-btn{padding:5px 14px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;transition:all .15s;font-family:'DM Sans',sans-serif;border:1.5px solid var(--border2);background:var(--bg3);color:var(--text)}
+.notif-action-btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.notif-action-btn:hover{opacity:.85}
+
+/* ════════════════════════════════════════
+   MESSAGES PAGE
+════════════════════════════════════════ */
+.messages-layout{display:flex;flex:1;overflow:hidden;height:100%}
+.convos-sidebar{width:320px;flex-shrink:0;border-right:1px solid var(--border);display:flex;flex-direction:column;transition:border-color .25s}
+.convos-header{padding:20px 18px 12px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.convos-header h3{font-family:'Syne',sans-serif;font-size:17px;font-weight:700}
+.icon-btn{width:32px;height:32px;background:var(--accent-glow);border:1px solid rgba(255,107,53,.3);border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--accent);font-size:17px;cursor:pointer;transition:all .15s}
+.icon-btn:hover{background:var(--accent);color:#fff}
+.convos-search{padding:10px 14px;border-bottom:1px solid var(--border)}
+.convos-search input{width:100%;background:var(--input-bg);border:1px solid var(--border);border-radius:10px;padding:9px 13px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:13px;outline:none;transition:border-color .15s,background .25s}
+.convos-search input:focus{border-color:var(--accent)}
+.convos-search input::placeholder{color:var(--muted)}
+.convos-list{flex:1;overflow-y:auto;scrollbar-width:none}
+.convos-list::-webkit-scrollbar{display:none}
+.convo-item{display:flex;align-items:center;gap:10px;padding:13px 14px;cursor:pointer;transition:background .12s}
+.convo-item:hover{background:var(--bg3)}
+.convo-item.active{background:var(--accent-glow)}
+.convo-av{width:44px;height:44px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;position:relative}
+.online-dot{position:absolute;bottom:1px;right:1px;width:11px;height:11px;background:var(--green);border-radius:50%;border:2px solid var(--bg2)}
+.convo-info{flex:1;min-width:0}
+.convo-name{font-size:13px;font-weight:600}
+.convo-preview{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.convo-unread .convo-name{font-weight:700}
+.convo-meta{text-align:right;flex-shrink:0}
+.convo-time{font-size:11px;color:var(--muted)}
+.unread-pill{background:var(--accent);color:#fff;font-size:10px;font-weight:700;padding:2px 7px;border-radius:99px;margin-top:4px;text-align:center}
+
+/* Chat area */
+.chat-area{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.chat-empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--muted);gap:12px}
+.chat-empty .big-icon{font-size:56px}
+.chat-empty p{font-size:15px}
+.chat-header-bar{padding:14px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px;flex-shrink:0}
+.chat-user-details .name{font-size:15px;font-weight:600}
+.chat-user-details .status{font-size:12px;color:var(--green)}
+.chat-user-details .status.offline{color:var(--muted)}
+.chat-actions{margin-left:auto;display:flex;gap:8px}
+.chat-messages-area{flex:1;overflow-y:auto;padding:16px 20px;display:flex;flex-direction:column;gap:8px;scrollbar-width:thin;scrollbar-color:var(--scrollbar) transparent}
+.chat-messages-area::-webkit-scrollbar{width:4px}
+.chat-messages-area::-webkit-scrollbar-thumb{background:var(--scrollbar);border-radius:4px}
+.chat-date-sep{text-align:center;font-size:11px;color:var(--muted);margin:8px 0;display:flex;align-items:center;gap:10px}
+.chat-date-sep::before,.chat-date-sep::after{content:'';flex:1;height:1px;background:var(--border)}
+.msg-row{display:flex;flex-direction:column}
+.msg-row.me{align-items:flex-end}
+.msg-row.them{align-items:flex-start}
+.msg-bubble{max-width:72%;padding:10px 14px;border-radius:16px;font-size:13px;line-height:1.55;animation:fadeUp .18s ease}
+.msg-bubble.them{background:var(--bg3);color:var(--text);border-bottom-left-radius:4px}
+.msg-bubble.me{background:var(--accent);color:#fff;border-bottom-right-radius:4px}
+.msg-time{font-size:10px;color:var(--muted);margin-top:3px;padding:0 2px}
+.typing-indicator{display:flex;align-items:center;gap:4px;padding:10px 14px;background:var(--bg3);border-radius:16px;border-bottom-left-radius:4px;width:fit-content}
+.typing-dot{width:7px;height:7px;background:var(--muted);border-radius:50%;animation:typingBounce 1.2s infinite}
+.typing-dot:nth-child(2){animation-delay:.2s}
+.typing-dot:nth-child(3){animation-delay:.4s}
+@keyframes typingBounce{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-5px)}}
+.chat-input-bar{padding:12px 16px;border-top:1px solid var(--border);display:flex;align-items:center;gap:10px;flex-shrink:0}
+.chat-input{flex:1;background:var(--input-bg);border:1px solid var(--border);border-radius:22px;padding:10px 16px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:13px;outline:none;transition:border-color .15s,background .25s}
+.chat-input:focus{border-color:var(--accent)}
+.chat-input::placeholder{color:var(--muted)}
+.send-btn{width:38px;height:38px;background:var(--accent);border:none;border-radius:50%;color:#fff;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s;flex-shrink:0}
+.send-btn:hover{background:var(--accent2);transform:scale(1.08)}
+
+/* ════════════════════════════════════════
+   RIGHT RAIL (home only)
+════════════════════════════════════════ */
+.right-rail{width:280px;flex-shrink:0;background:var(--bg2);border-left:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden;transition:background .25s,border-color .25s}
+.rail-header{padding:18px 16px 12px;border-bottom:1px solid var(--border);font-family:'Syne',sans-serif;font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:space-between}
+.rail-section{padding:14px 16px;border-bottom:1px solid var(--border)}
+.rail-section-title{font-size:12px;font-weight:600;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;margin-bottom:10px}
+.mini-convo{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:10px;cursor:pointer;transition:background .12s}
+.mini-convo:hover{background:var(--bg3)}
+.mini-convo-info{flex:1;min-width:0}
+.mini-convo-name{font-size:13px;font-weight:500}
+.mini-convo-preview{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini-av{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;position:relative;flex-shrink:0}
+
+/* ════════════════════════════════════════
+   STORY MODAL
+════════════════════════════════════════ */
+.story-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:100;align-items:center;justify-content:center}
+.story-modal.open{display:flex}
+.story-inner{width:340px;max-width:96vw;height:580px;background:var(--bg2);border-radius:22px;overflow:hidden;display:flex;flex-direction:column;position:relative}
+.story-prog-row{display:flex;gap:4px;padding:14px 14px 0;position:absolute;top:0;left:0;right:0;z-index:2}
+.story-prog-bar{flex:1;height:2.5px;background:rgba(255,255,255,.25);border-radius:2px;overflow:hidden}
+.story-prog-fill{height:100%;background:#fff;width:0;transition:width .05s linear}
+.story-close{position:absolute;top:13px;right:13px;color:#fff;font-size:20px;cursor:pointer;z-index:3;width:28px;height:28px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:rgba(0,0,0,.45)}
+.story-head{display:flex;align-items:center;gap:10px;padding:44px 14px 12px;position:relative;z-index:1}
+.story-body-area{flex:1;display:flex;align-items:center;justify-content:center;font-size:80px;background:var(--bg3)}
+.story-caption{padding:14px 16px;font-size:13px;line-height:1.5;background:rgba(0,0,0,.55);position:absolute;bottom:0;left:0;right:0;color:#fff}
+
+/* ════════════════════════════════════════
+   TOAST
+════════════════════════════════════════ */
+.toast{position:fixed;bottom:28px;right:28px;background:var(--bg3);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:12px;padding:12px 18px;font-size:13px;z-index:200;transform:translateY(16px);opacity:0;transition:all .28s;max-width:300px;pointer-events:none}
+.toast.show{transform:translateY(0);opacity:1}
+
+/* ════════════════════════════════════════
+   RESPONSIVE
+════════════════════════════════════════ */
+@media(max-width:1100px){.right-rail{display:none}}
+@media(max-width:760px){
+  .sidebar{width:62px}
+  .logo{padding:18px 0;text-align:center;font-size:20px}
+  .logo span{display:none}
+  .nav-label,.sidebar-profile .info,.theme-toggle .tl{display:none}
+  .nav-item{justify-content:center;padding:11px}
+  .nav-badge{display:none}
+  .theme-toggle{justify-content:center;padding:11px}
+  .sidebar-profile{justify-content:center;padding:11px}
+  .convos-sidebar{width:260px}
+}
+@media(max-width:560px){
+  .convos-sidebar{width:220px}
+  .msg-bubble{max-width:85%}
+}
+</style>
+</head>
+<body>
+
+<div class="app">
+
+<!-- ══ SIDEBAR ══ -->
+<aside class="sidebar">
+  <div class="logo">Vy<span>be</span></div>
+  <nav class="nav">
+    <div class="nav-item active" id="nav-home" onclick="gotoPage('home')">
+      <span class="icon">🏠</span><span class="nav-label">Home</span>
+    </div>
+    <div class="nav-item" id="nav-explore" onclick="gotoPage('explore')">
+      <span class="icon">🔍</span><span class="nav-label">Explore</span>
+    </div>
+    <div class="nav-item" id="nav-notifications" onclick="gotoPage('notifications')">
+      <span class="icon">🔔</span><span class="nav-label">Notifications</span>
+      <span class="nav-badge" id="notif-badge">5</span>
+    </div>
+    <div class="nav-item" id="nav-messages" onclick="gotoPage('messages')">
+      <span class="icon">💬</span><span class="nav-label">Messages</span>
+      <span class="nav-badge" id="msg-badge">2</span>
+    </div>
+    <div class="nav-item" id="nav-saved" onclick="showToast('Saved posts coming soon!')">
+      <span class="icon">🔖</span><span class="nav-label">Saved</span>
+    </div>
+    <div class="nav-item" id="nav-profile" onclick="showToast('Profile page coming soon!')">
+      <span class="icon">👤</span><span class="nav-label">Profile</span>
+    </div>
+  </nav>
+  <div class="sidebar-bottom">
+    <div class="theme-toggle" onclick="toggleTheme()">
+      <span class="icon" id="theme-icon">🌙</span>
+      <span class="tl" id="theme-label">Dark mode</span>
+    </div>
+    <div class="sidebar-profile">
+      <div class="av-sm">Y</div>
+      <div class="info"><div class="name">You</div><div class="handle">@you</div></div>
+    </div>
+  </div>
+</aside>
+
+<!-- ══ MAIN CONTENT ══ -->
+<div class="main">
+
+  <!-- ─── HOME PAGE ─── -->
+  <div class="page active" id="page-home" style="flex-direction:row">
+    <div style="flex:1;display:flex;flex-direction:column;overflow:hidden">
+      <div class="page-header">
+        <h2>Home</h2>
+        <div class="search-bar"><span style="font-size:14px;color:var(--muted)">🔍</span><input placeholder="Search Vybe…"></div>
+      </div>
+      <div style="flex:1;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--scrollbar) transparent">
+        <div class="feed-content">
+
+          <!-- Stories -->
+          <div style="margin-bottom:24px">
+            <div class="section-label">Stories</div>
+            <div class="stories-row">
+              <div class="story-item" onclick="showToast('Add your story!')">
+                <div class="story-ring add-story-wrap" style="border-radius:50%;padding:2.5px">
+                  <div class="story-avatar">😊</div>
+                  <div class="add-btn">+</div>
+                </div>
+                <div class="story-name">Your story</div>
+              </div>
+              <div class="story-item" onclick="openStory(0)"><div class="story-ring"><div class="story-avatar" style="background:linear-gradient(135deg,#4a90e2,#9b59f5)">A</div></div><div class="story-name">Alex K.</div></div>
+              <div class="story-item" onclick="openStory(1)"><div class="story-ring"><div class="story-avatar" style="background:linear-gradient(135deg,#42c97a,#4a90e2)">M</div></div><div class="story-name">Mia T.</div></div>
+              <div class="story-item" onclick="openStory(2)"><div class="story-ring"><div class="story-avatar" style="background:linear-gradient(135deg,#f5c842,#ff6b35)">J</div></div><div class="story-name">Jordan</div></div>
+              <div class="story-item" onclick="openStory(3)"><div class="story-ring seen"><div class="story-avatar" style="background:linear-gradient(135deg,#e84393,#9b59f5)">S</div></div><div class="story-name">Sara W.</div></div>
+              <div class="story-item" onclick="openStory(4)"><div class="story-ring"><div class="story-avatar" style="background:linear-gradient(135deg,#ff6b35,#f5c842)">D</div></div><div class="story-name">Dev R.</div></div>
+            </div>
+          </div>
+
+          <!-- Create Post -->
+          <div class="create-post">
+            <div class="create-post-row">
+              <div class="av-sm">Y</div>
+              <textarea id="new-post-input" placeholder="What's on your mind?" rows="1" oninput="autoResize(this)"></textarea>
+            </div>
+            <div class="post-actions-row">
+              <div class="post-action-btn" onclick="showToast('Photo upload coming soon!')">📷 Photo</div>
+              <div class="post-action-btn" onclick="showToast('Video upload coming soon!')">🎬 Video</div>
+              <div class="post-action-btn" onclick="showToast('Location tagging coming soon!')">📍 Location</div>
+              <button class="post-submit" onclick="submitPost()">Post</button>
+            </div>
+          </div>
+
+          <!-- Feed Tabs -->
+          <div class="feed-tabs">
+            <div class="feed-tab active" onclick="switchTab(this,'for-you')">For You</div>
+            <div class="feed-tab" onclick="switchTab(this,'following')">Following</div>
+            <div class="feed-tab" onclick="switchTab(this,'trending')">Trending 🔥</div>
+          </div>
+
+          <div id="posts-container"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Rail -->
+    <aside class="right-rail">
+      <div class="rail-header">Messages <div class="icon-btn" onclick="gotoPage('messages')">✏</div></div>
+      <div class="rail-section" id="rail-messages"></div>
+      <div class="rail-section">
+        <div class="rail-section-title">Who to follow</div>
+        <div id="rail-suggestions"></div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- ─── EXPLORE PAGE ─── -->
+  <div class="page" id="page-explore">
+    <div class="page-header"><h2>Explore</h2></div>
+    <div style="flex:1;overflow-y:auto">
+      <div class="explore-content">
+        <div class="explore-search">
+          <span style="font-size:18px;color:var(--muted)">🔍</span>
+          <input placeholder="Search topics, people, posts…" oninput="filterExplore(this.value)">
+        </div>
+        <div class="explore-grid">
+          <div>
+            <div class="explore-section-title">Trending Topics</div>
+            <div class="topics-grid" id="topics-grid"></div>
+          </div>
+          <div>
+            <div class="explore-section-title">Suggested For You</div>
+            <div class="suggest-list" id="suggest-list"></div>
+          </div>
+          <div class="trending-posts">
+            <div class="explore-section-title">🔥 Trending Posts</div>
+            <div id="trending-posts-list"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── NOTIFICATIONS PAGE ─── -->
+  <div class="page" id="page-notifications">
+    <div class="page-header">
+      <h2>Notifications</h2>
+      <div style="font-size:13px;color:var(--accent);cursor:pointer;font-weight:500" onclick="markAllRead()">Mark all read</div>
+    </div>
+    <div style="flex:1;overflow-y:auto">
+      <div class="notifs-content" id="notifs-container"></div>
+    </div>
+  </div>
+
+  <!-- ─── MESSAGES PAGE ─── -->
+  <div class="page" id="page-messages" style="overflow:hidden">
+    <div class="messages-layout">
+      <!-- Convos List -->
+      <div class="convos-sidebar">
+        <div class="convos-header">
+          <h3>Messages</h3>
+          <div class="icon-btn" onclick="showToast('New message coming soon!')">✏</div>
+        </div>
+        <div class="convos-search"><input placeholder="Search conversations…" oninput="filterConvos(this.value)" id="msg-search"></div>
+        <div class="convos-list" id="msg-convos-list"></div>
+      </div>
+      <!-- Chat Area -->
+      <div class="chat-area" id="chat-area">
+        <div class="chat-empty">
+          <div class="big-icon">💬</div>
+          <p style="font-weight:600;font-size:16px">Your Messages</p>
+          <p style="font-size:13px;max-width:200px;text-align:center">Select a conversation to start chatting</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- end .main -->
+</div><!-- end .app -->
+
+<!-- Story Modal -->
+<div class="story-modal" id="story-modal" onclick="closeStoryBg(event)">
+  <div class="story-inner">
+    <div class="story-prog-row" id="story-prog-row"></div>
+    <div class="story-close" onclick="closeStory()">✕</div>
+    <div class="story-head">
+      <div class="mini-av" id="story-av" style="width:36px;height:36px;font-size:14px"></div>
+      <div>
+        <div style="font-size:13px;font-weight:600" id="story-uname"></div>
+        <div style="font-size:11px;color:var(--muted)" id="story-when"></div>
+      </div>
+    </div>
+    <div class="story-body-area" id="story-body"></div>
+    <div class="story-caption" id="story-cap"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ═══════════════════════════════════════════
+   DATA
+═══════════════════════════════════════════ */
+const users=[
+  {name:'Alex Kim',   handle:'@alexkim', bg:'linear-gradient(135deg,#4a90e2,#9b59f5)',init:'A',online:true,  bio:'Photographer & coffee addict ☕',followers:'12.4K'},
+  {name:'Mia Torres', handle:'@miatee',  bg:'linear-gradient(135deg,#42c97a,#4a90e2)',init:'M',online:true,  bio:'Food blogger | recipes & travel 🍜',followers:'8.2K'},
+  {name:'Jordan Blake',handle:'@jblake', bg:'linear-gradient(135deg,#f5c842,#ff6b35)',init:'J',online:false, bio:'Music producer & DJ 🎧',followers:'22.1K'},
+  {name:'Sara Wilson',handle:'@saraw',   bg:'linear-gradient(135deg,#e84393,#9b59f5)',init:'S',online:true,  bio:'Mental health advocate 💙 | Speaker',followers:'45.6K'},
+  {name:'Dev Rao',    handle:'@devrao',  bg:'linear-gradient(135deg,#ff6b35,#f5c842)',init:'D',online:false, bio:'Senior engineer @TechCorp 💻',followers:'6.8K'},
+];
+
+const stories=[
+  {user:0,emoji:'🌅',caption:'Golden hour in Kampala 🌇 nothing beats this view!',time:'2m ago'},
+  {user:1,emoji:'🍜',caption:'Homemade ramen from scratch 🍥 4 hours but totally worth it!',time:'15m ago'},
+  {user:2,emoji:'🎵',caption:'Studio session today — new track dropping Friday 👀🎧',time:'1h ago'},
+  {user:3,emoji:'🏃',caption:'Morning run done! 5K in 22 mins 💪 feeling unstoppable',time:'3h ago'},
+  {user:4,emoji:'💻',caption:'Just shipped a feature I\'ve been working on for months 🚀',time:'5h ago'},
+];
+
+const posts=[
+  {user:1,time:'Just now',text:'The energy in this city is unmatched ✨ Every corner has a story to tell. #Kampala #CityLife #Vibes',emoji:'🌆',likes:142,comments:28,shares:17,liked:false},
+  {user:0,time:'2 hours ago',text:'Finally finished "The Midnight Library" and I\'m absolutely wrecked 😭 Drop your book recs below 👇 #Books #Reading #MidnightLibrary',emoji:null,likes:89,comments:44,shares:9,liked:true},
+  {user:4,time:'4 hours ago',text:'Hot take: most productivity systems are just procrastination in disguise. Change my mind 🤔 #Tech #Productivity',emoji:null,likes:312,comments:87,shares:56,liked:false},
+  {user:2,time:'Yesterday',text:'New track preview 🔥 Been working on this one for 3 months. Dropping Friday — don\'t sleep on it! #NewMusic #AfroBeats',emoji:'🎧',likes:568,comments:103,shares:211,liked:false},
+  {user:3,time:'Yesterday',text:'Reminder that rest is productive. You cannot pour from an empty cup ☕ Take care of yourselves 💙 #MentalHealth #Wellness',emoji:null,likes:994,comments:62,shares:340,liked:true},
+];
+
+const convos=[
+  {user:0,unread:true,messages:[
+    {from:'them',text:'Hey! Did you see the game last night? 🔥',time:'9:12 PM'},
+    {from:'them',text:'That last-minute goal was INSANE',time:'9:13 PM'},
+    {from:'me',  text:'Yes!! I literally screamed lmao',time:'9:15 PM'},
+    {from:'me',  text:'My neighbors probably hate me now 😭',time:'9:15 PM'},
+    {from:'them',text:'Hahaha same!! Are you coming to watch the next one?',time:'9:20 PM'},
+  ]},
+  {user:1,unread:true,messages:[
+    {from:'me',  text:'Hey Mia! That ramen you posted looks amazing 😍',time:'2:00 PM'},
+    {from:'them',text:'Thank you!! I can share the recipe if you want?',time:'2:05 PM'},
+    {from:'me',  text:'Yes please!! I\'ve been trying to cook more',time:'2:06 PM'},
+    {from:'them',text:'I\'ll send it tonight! Not that hard once you prep the broth 🍜',time:'2:10 PM'},
+  ]},
+  {user:2,unread:false,messages:[
+    {from:'them',text:'Yo what did you think of my story preview?',time:'Mon'},
+    {from:'me',  text:'Bro it sounds 🔥 can\'t wait for Friday!',time:'Mon'},
+    {from:'them',text:'Appreciate it man, means a lot 🙏',time:'Mon'},
+  ]},
+  {user:3,unread:false,messages:[
+    {from:'me',  text:'Your post today really hit different 💙',time:'Sun'},
+    {from:'them',text:'Glad it helped someone! Take care of yourself too ✨',time:'Sun'},
+  ]},
+  {user:4,unread:false,messages:[
+    {from:'them',text:'What do you think about my hot take on productivity lol',time:'Sat'},
+    {from:'me',  text:'Honestly? You might be onto something 😂',time:'Sat'},
+  ]},
+];
+
+const topics=[
+  {icon:'🎵',bg:'rgba(155,89,245,.15)',name:'#AfroBeats',count:'42.3K posts'},
+  {icon:'💻',bg:'rgba(74,144,226,.15)',name:'#TechTrends',count:'38.1K posts'},
+  {icon:'🌍',bg:'rgba(66,201,122,.15)',name:'#Kampala',count:'29.7K posts'},
+  {icon:'📚',bg:'rgba(245,200,66,.15)',name:'#BookTok',count:'25.4K posts'},
+  {icon:'🏋️',bg:'rgba(255,107,53,.15)',name:'#Fitness',count:'21.8K posts'},
+  {icon:'🍜',bg:'rgba(232,67,147,.15)',name:'#FoodieLife',count:'18.2K posts'},
+];
+
+const notifications=[
+  {type:'like',   user:0,unread:true, text:'<strong>Alex Kim</strong> liked your post',        time:'2m ago',  preview:'Hot take: most productivity systems are just…'},
+  {type:'follow', user:1,unread:true, text:'<strong>Mia Torres</strong> started following you', time:'15m ago', preview:null, actions:true},
+  {type:'comment',user:3,unread:true, text:'<strong>Sara Wilson</strong> commented on your post',time:'1h ago', preview:'"This is so true! Rest is the most underrated…"'},
+  {type:'like',   user:2,unread:true, text:'<strong>Jordan Blake</strong> liked your photo',   time:'2h ago',  preview:null},
+  {type:'mention',user:4,unread:true, text:'<strong>Dev Rao</strong> mentioned you in a post', time:'3h ago',  preview:'"Agree with @you on this one — productivity culture…"'},
+  {type:'follow', user:0,unread:false,text:'<strong>Alex Kim</strong> and 3 others followed you',time:'Yesterday',preview:null,actions:false},
+  {type:'like',   user:1,unread:false,text:'<strong>Mia Torres</strong> liked your comment',  time:'Yesterday',preview:'"That ramen looks incredible!"'},
+  {type:'comment',user:2,unread:false,text:'<strong>Jordan Blake</strong> replied to your comment',time:'2 days ago',preview:'"Friday it is! Don\'t miss it 🎧"'},
+  {type:'share',  user:3,unread:false,text:'<strong>Sara Wilson</strong> shared your post',   time:'3 days ago',preview:null},
+];
+
+/* ═══════════════════════════════════════════
+   STATE
+═══════════════════════════════════════════ */
+let activePage='home';
+let activeChatIdx=null;
+let isDark=true;
+let storyTimer=null;
+let storyProgress=0;
+let followState={};
+
+/* ═══════════════════════════════════════════
+   THEME
+═══════════════════════════════════════════ */
+function toggleTheme(){
+  isDark=!isDark;
+  document.documentElement.setAttribute('data-theme',isDark?'dark':'light');
+  document.getElementById('theme-icon').textContent=isDark?'🌙':'☀️';
+  document.getElementById('theme-label').textContent=isDark?'Dark mode':'Light mode';
+  // update online dots border
+  document.querySelectorAll('.online-dot').forEach(d=>d.style.borderColor='var(--bg2)');
+}
+
+/* ═══════════════════════════════════════════
+   NAVIGATION
+═══════════════════════════════════════════ */
+function gotoPage(page){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+page).classList.add('active');
+  const ni=document.getElementById('nav-'+page);
+  if(ni) ni.classList.add('active');
+  activePage=page;
+  if(page==='messages'){document.getElementById('msg-badge').style.display='none';renderMsgConvos(convos);}
+  if(page==='notifications') renderNotifs();
+  if(page==='explore') renderExplore();
+}
+
+/* ═══════════════════════════════════════════
+   HOME — POSTS
+═══════════════════════════════════════════ */
+function buildPostHTML(p,i){
+  const u=p._isYou?{name:'You',handle:'@you',bg:'linear-gradient(135deg,#ff6b35,#e84393)',init:'Y'}:users[p.user];
+  const tagged=p.text.replace(/#(\w+)/g,'<span class="post-tag">#$1</span>');
+  return `<div class="post-card">
+    <div class="post-header">
+      <div class="post-av" style="background:${u.bg}">${u.init}</div>
+      <div style="flex:1"><div class="post-user-name">${u.name}</div><div class="post-meta">${u.handle} · ${p.time}</div></div>
+      <div class="post-more" onclick="showToast('More options!')">•••</div>
+    </div>
+    <div class="post-body">${tagged}</div>
+    ${p.emoji?`<div class="post-image">${p.emoji}</div>`:''}
+    <div class="post-footer">
+      <div class="reaction-btn${p.liked?' liked':''}" id="lb-${i}" onclick="toggleLike(${i})">
+        <span>${p.liked?'❤️':'🤍'}</span><span id="lc-${i}">${p.likes}</span>
+      </div>
+      <div class="reaction-btn" onclick="showToast('Comments coming soon!')"><span>💬</span>${p.comments}</div>
+      <div class="reaction-btn share-btn" onclick="showToast('Shared! ↗')"><span>↗</span>${p.shares}</div>
+    </div>
+  </div>`;
+}
+
+function renderPostsFull(list){
+  const arr=list||posts;
+  document.getElementById('posts-container').innerHTML=arr.map((p,i)=>buildPostHTML(p,i)).join('');
+}
+
+function toggleLike(i){
+  posts[i].liked=!posts[i].liked;
+  posts[i].likes+=posts[i].liked?1:-1;
+  const btn=document.getElementById('lb-'+i);
+  if(btn){
+    btn.className='reaction-btn'+(posts[i].liked?' liked':'');
+    btn.querySelector('span').textContent=posts[i].liked?'❤️':'🤍';
+    document.getElementById('lc-'+i).textContent=posts[i].likes;
+  }
+}
+
+function switchTab(el,tab){
+  document.querySelectorAll('.feed-tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  if(tab==='trending') renderPostsFull([...posts].sort((a,b)=>b.likes-a.likes));
+  else if(tab==='following') renderPostsFull(posts.filter((_,i)=>i%2===0));
+  else renderPostsFull();
+}
+
+function submitPost(){
+  const inp=document.getElementById('new-post-input');
+  const text=inp.value.trim();
+  if(!text){showToast('Write something first!');return;}
+  posts.unshift({_isYou:true,time:'Just now',text,emoji:null,likes:0,comments:0,shares:0,liked:false});
+  inp.value='';inp.style.height='';
+  renderPostsFull();
+  showToast('Post published! 🎉');
+}
+
+/* ═══════════════════════════════════════════
+   EXPLORE
+═══════════════════════════════════════════ */
+function renderExplore(){
+  // Topics
+  document.getElementById('topics-grid').innerHTML=topics.map(t=>`
+    <div class="topic-card" onclick="showToast('Browsing ${t.name}!')">
+      <div class="topic-icon" style="background:${t.bg}">${t.icon}</div>
+      <div><div class="topic-name">${t.name}</div><div class="topic-count">${t.count}</div></div>
+    </div>`).join('');
+
+  // Suggestions
+  document.getElementById('suggest-list').innerHTML=users.map((u,i)=>`
+    <div class="suggest-card">
+      <div class="convo-av" style="background:${u.bg};width:44px;height:44px;font-size:16px">${u.init}</div>
+      <div class="suggest-info">
+        <div class="suggest-name">${u.name}</div>
+        <div class="suggest-handle">${u.handle} · ${u.followers} followers</div>
+        <div class="suggest-bio">${u.bio}</div>
+      </div>
+      <button class="follow-btn${followState[i]?' following':''}" onclick="toggleFollow(this,${i})">${followState[i]?'Following':'Follow'}</button>
+    </div>`).join('');
+
+  // Trending posts
+  const sorted=[...posts].sort((a,b)=>b.likes-a.likes);
+  document.getElementById('trending-posts-list').innerHTML=sorted.map((p,i)=>{
+    const u=users[p.user];
+    return`<div class="trending-post" onclick="gotoPage('home')">
+      <div class="trending-num">${i+1}</div>
+      <div class="trending-post-body" style="flex:1">
+        <div class="user">${u.name} · ${p.time}</div>
+        <div class="text">${p.text.substring(0,100)}${p.text.length>100?'…':''}</div>
+        <div class="stats"><span>❤️ ${p.likes}</span><span>💬 ${p.comments}</span><span>↗ ${p.shares}</span></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function filterExplore(q){
+  if(!q){renderExplore();return;}
+  const fl=topics.filter(t=>t.name.toLowerCase().includes(q.toLowerCase()));
+  document.getElementById('topics-grid').innerHTML=fl.length
+    ?fl.map(t=>`<div class="topic-card" onclick="showToast('Browsing ${t.name}!')"><div class="topic-icon" style="background:${t.bg}">${t.icon}</div><div><div class="topic-name">${t.name}</div><div class="topic-count">${t.count}</div></div></div>`).join('')
+    :'<div style="color:var(--muted);font-size:13px;padding:10px">No topics found</div>';
+}
+
+function toggleFollow(btn,idx){
+  followState[idx]=!followState[idx];
+  btn.textContent=followState[idx]?'Following':'Follow';
+  btn.className='follow-btn'+(followState[idx]?' following':'');
+  showToast(followState[idx]?`Following ${users[idx].name}!`:`Unfollowed ${users[idx].name}`);
+}
+
+/* ═══════════════════════════════════════════
+   NOTIFICATIONS
+═══════════════════════════════════════════ */
+const notifTypeMap={
+  like:  {icon:'❤️',bg:'rgba(232,67,147,.15)',iconBg:'#e84393'},
+  follow:{icon:'👤',bg:'rgba(74,144,226,.15)', iconBg:'#4a90e2'},
+  comment:{icon:'💬',bg:'rgba(255,107,53,.15)',iconBg:'#ff6b35'},
+  mention:{icon:'@',bg:'rgba(155,89,245,.15)', iconBg:'#9b59f5'},
+  share: {icon:'↗',bg:'rgba(66,201,122,.15)',  iconBg:'#42c97a'},
+};
+
+function renderNotifs(){
+  const c=document.getElementById('notifs-container');
+  const newNs=notifications.filter(n=>n.unread);
+  const oldNs=notifications.filter(n=>!n.unread);
+
+  let html='';
+  if(newNs.length){html+=`<div class="notif-group-label">New</div>${newNs.map((n,i)=>notifHTML(n,i)).join('')}`;}
+  if(oldNs.length){html+=`<div class="notif-group-label" style="margin-top:6px">Earlier</div>${oldNs.map((n,i)=>notifHTML(n,i+newNs.length)).join('')}`;}
+  c.innerHTML=html;
+}
+
+function notifHTML(n,i){
+  const u=users[n.user];
+  const t=notifTypeMap[n.type];
+  return`<div class="notif-item${n.unread?' unread':''}" onclick="markRead(${i})">
+    <div class="notif-av" style="background:${u.bg}">
+      ${u.init}
+      <div class="notif-type-icon" style="background:${t.iconBg};color:#fff">${t.icon}</div>
+    </div>
+    <div class="notif-body">
+      <div class="notif-text">${n.text}</div>
+      ${n.preview?`<div class="notif-preview">${n.preview}</div>`:''}
+      ${n.actions?`<div class="notif-actions"><button class="notif-action-btn primary" onclick="showToast('Now following!')">Follow back</button><button class="notif-action-btn" onclick="showToast('Dismissed')">Dismiss</button></div>`:''}
+      <div class="notif-time">${n.time}</div>
+    </div>
+    ${n.unread?'<div class="notif-unread-dot"></div>':''}
+  </div>`;
+}
+
+function markRead(idx){
+  notifications[idx].unread=false;
+  renderNotifs();
+  const remaining=notifications.filter(n=>n.unread).length;
+  const badge=document.getElementById('notif-badge');
+  if(remaining>0) badge.textContent=remaining; else badge.style.display='none';
+}
+
+function markAllRead(){
+  notifications.forEach(n=>n.unread=false);
+  document.getElementById('notif-badge').style.display='none';
+  renderNotifs();
+  showToast('All notifications marked as read ✓');
+}
+
+/* ═══════════════════════════════════════════
+   MESSAGES
+═══════════════════════════════════════════ */
+function renderMsgConvos(list){
+  const c=document.getElementById('msg-convos-list');
+  if(!c)return;
+  c.innerHTML=list.map((cv,i)=>{
+    const u=users[cv.user];
+    const last=cv.messages[cv.messages.length-1];
+    const preview=(last.from==='me'?'You: ':'')+last.text;
+    return`<div class="convo-item${activeChatIdx===i?' active':''}" onclick="openChat(${i})">
+      <div class="convo-av" style="background:${u.bg}">${u.init}${u.online?'<div class="online-dot"></div>':''}</div>
+      <div class="convo-info${cv.unread?' convo-unread':''}">
+        <div class="convo-name">${u.name}</div>
+        <div class="convo-preview">${preview}</div>
+      </div>
+      <div class="convo-meta">
+        <div class="convo-time">${last.time}</div>
+        ${cv.unread?'<div class="unread-pill">new</div>':''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function filterConvos(q){
+  const f=convos.filter(cv=>users[cv.user].name.toLowerCase().includes(q.toLowerCase()));
+  renderMsgConvos(f);
+}
+
+function openChat(idx){
+  activeChatIdx=idx;
+  convos[idx].unread=false;
+  document.getElementById('msg-badge').style.display=convos.some(c=>c.unread)?'':'none';
+  const u=users[convos[idx].user];
+  const area=document.getElementById('chat-area');
+  area.innerHTML=`
+    <div class="chat-header-bar">
+      <div class="convo-av" style="background:${u.bg};width:40px;height:40px;font-size:15px">${u.init}</div>
+      <div class="chat-user-details">
+        <div class="name">${u.name}</div>
+        <div class="status${u.online?'':' offline'}">${u.online?'🟢 Active now':'Last seen recently'}</div>
+      </div>
+      <div class="chat-actions">
+        <div class="icon-btn" onclick="showToast('Voice call coming soon!')">📞</div>
+        <div class="icon-btn" onclick="showToast('Video call coming soon!')">📹</div>
+      </div>
+    </div>
+    <div class="chat-messages-area" id="chat-msgs">
+      <div class="chat-date-sep">Today</div>
+    </div>
+    <div class="chat-input-bar">
+      <div class="icon-btn" onclick="showToast('Attachments coming soon!')">📎</div>
+      <input class="chat-input" id="chat-input-field" placeholder="Type a message…" onkeydown="if(event.key==='Enter')sendMsg()">
+      <button class="send-btn" onclick="sendMsg()">➤</button>
+    </div>`;
+  convos[idx].messages.forEach(m=>appendBubble(m.from,m.text,m.time));
+  scrollChatBottom();
+  renderMsgConvos(convos);
+}
+
+function appendBubble(from,text,time){
+  const msgs=document.getElementById('chat-msgs');
+  if(!msgs)return;
+  const row=document.createElement('div');
+  row.className='msg-row '+from;
+  row.innerHTML=`<div class="msg-bubble ${from}">${text}</div><div class="msg-time">${time}</div>`;
+  msgs.appendChild(row);
+}
+
+function showTyping(){
+  const msgs=document.getElementById('chat-msgs');
+  if(!msgs)return;
+  const d=document.createElement('div');
+  d.className='msg-row them';d.id='typing-row';
+  d.innerHTML=`<div class="typing-indicator"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div></div>`;
+  msgs.appendChild(d);scrollChatBottom();
+}
+function hideTyping(){const d=document.getElementById('typing-row');if(d)d.remove();}
+
+function scrollChatBottom(){
+  const m=document.getElementById('chat-msgs');
+  if(m)setTimeout(()=>m.scrollTop=m.scrollHeight,50);
+}
+
+function sendMsg(){
+  if(activeChatIdx===null)return;
+  const inp=document.getElementById('chat-input-field');
+  if(!inp)return;
+  const text=inp.value.trim();
+  if(!text)return;
+  const now=new Date();
+  const time=now.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+  convos[activeChatIdx].messages.push({from:'me',text,time});
+  inp.value='';
+  appendBubble('me',text,time);
+  scrollChatBottom();
+  renderMsgConvos(convos);
+  // Typing indicator then reply
+  setTimeout(showTyping,600);
+  const replies=['That\'s interesting! Tell me more 😊','Haha, for real? 😄','I totally agree!','Wow, didn\'t expect that 👀','Nice! Let\'s catch up soon 🙌','Absolutely 💯','You always say the right thing 😂'];
+  setTimeout(()=>{
+    hideTyping();
+    const reply=replies[Math.floor(Math.random()*replies.length)];
+    const rt=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+    convos[activeChatIdx].messages.push({from:'them',text:reply,time:rt});
+    appendBubble('them',reply,rt);
+    scrollChatBottom();
+    renderMsgConvos(convos);
+  },1400+Math.random()*700);
+}
+
+/* ═══════════════════════════════════════════
+   RIGHT RAIL
+═══════════════════════════════════════════ */
+function renderRail(){
+  // Mini convos
+  const rm=document.getElementById('rail-messages');
+  if(rm){
+    rm.innerHTML=`<div class="rail-section-title">Messages</div>`+
+    convos.slice(0,3).map((cv,i)=>{
+      const u=users[cv.user];
+      const last=cv.messages[cv.messages.length-1];
+      return`<div class="mini-convo" onclick="gotoPage('messages');setTimeout(()=>openChat(${i}),50)">
+        <div class="mini-av" style="background:${u.bg}">${u.init}${u.online?`<div class="online-dot" style="width:9px;height:9px"></div>`:''}</div>
+        <div class="mini-convo-info">
+          <div class="mini-convo-name">${u.name}</div>
+          <div class="mini-convo-preview">${last.text}</div>
+        </div>
+        ${cv.unread?'<div style="width:8px;height:8px;background:var(--accent);border-radius:50%"></div>':''}
+      </div>`;
+    }).join('');
+  }
+  // Suggestions
+  const rs=document.getElementById('rail-suggestions');
+  if(rs){
+    rs.innerHTML=users.slice(0,3).map((u,i)=>`
+      <div style="display:flex;align-items:center;gap:9px;padding:8px 0">
+        <div class="mini-av" style="background:${u.bg}">${u.init}</div>
+        <div style="flex:1;min-width:0">
+          <div style="font-size:13px;font-weight:600">${u.name}</div>
+          <div style="font-size:11px;color:var(--muted)">${u.followers} followers</div>
+        </div>
+        <button class="follow-btn" style="font-size:11px;padding:5px 12px" onclick="toggleFollow(this,${i})">${followState[i]?'Following':'Follow'}</button>
+      </div>`).join('');
+  }
+}
+
+/* ═══════════════════════════════════════════
+   STORIES
+═══════════════════════════════════════════ */
+function openStory(idx){
+  const s=stories[idx],u=users[s.user];
+  document.getElementById('story-av').style.background=u.bg;
+  document.getElementById('story-av').textContent=u.init;
+  document.getElementById('story-uname').textContent=u.name;
+  document.getElementById('story-when').textContent=s.time;
+  document.getElementById('story-body').textContent=s.emoji;
+  document.getElementById('story-cap').textContent=s.caption;
+  document.getElementById('story-prog-row').innerHTML=
+    stories.map((_,i)=>`<div class="story-prog-bar"><div class="story-prog-fill" id="spf-${i}" style="width:${i<idx?'100%':'0%'}"></div></div>`).join('');
+  document.getElementById('story-modal').classList.add('open');
+  storyProgress=0;clearInterval(storyTimer);
+  storyTimer=setInterval(()=>{
+    storyProgress+=0.5;
+    const f=document.getElementById('spf-'+idx);
+    if(f)f.style.width=Math.min(storyProgress,100)+'%';
+    if(storyProgress>=100){clearInterval(storyTimer);setTimeout(()=>{if(idx<stories.length-1)openStory(idx+1);else closeStory();},200);}
+  },30);
+}
+function closeStory(){clearInterval(storyTimer);document.getElementById('story-modal').classList.remove('open');}
+function closeStoryBg(e){if(e.target===document.getElementById('story-modal'))closeStory();}
+
+/* ═══════════════════════════════════════════
+   UTILS
+═══════════════════════════════════════════ */
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2800);
+}
+function autoResize(el){
+  el.style.height='auto';
+  el.style.height=Math.min(el.scrollHeight,140)+'px';
+}
+
+/* ═══════════════════════════════════════════
+   INIT
+═══════════════════════════════════════════ */
+renderPostsFull();
+renderRail();
+
+document.getElementById('new-post-input').addEventListener('keydown',function(e){
+  if(e.key==='Enter'&&e.ctrlKey)submitPost();
+});
+</script>
+</body>
+</html>
